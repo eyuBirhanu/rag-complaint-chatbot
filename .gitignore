@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.so
+.ipynb_checkpoints/
+
+# Virtual Env
+venv/
+env/
+.env
+
+# Data (Do NOT push raw data or vector stores)
+data/raw/
+data/processed/
+vector_store/
+
+# IDE
+.vscode/
+.idea/
