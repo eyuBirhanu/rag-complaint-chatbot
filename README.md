@@ -1,50 +1,55 @@
-# Intelligent Complaint Analysis Chatbot (RAG)
+# 🤖 Intelligent Complaint Analysis Chatbot (RAG)
 
 **Author:** Eyu Birhanu  
-**Date:** January 04, 2026
+**Date:** January 13, 2026
 
-## Project Overview
+## 📋 Project Overview
 
 CrediTrust Financial receives thousands of customer complaints daily. This project aims to build an AI-powered RAG (Retrieval-Augmented Generation) tool that allows Product Managers to ask questions about these complaints in natural language and receive evidence-backed answers.
 
-## Project Structure
+## 📂 Project Structure
 
 - `data/`: Directory for raw and processed datasets (ignored by Git).
 - `notebooks/`: Contains EDA visualization plots.
-- `src/`: Source code for preprocessing and indexing.
+- `src/`: Source code modules:
+  - `task1_preprocessing.py`: Data cleaning and filtering.
+  - `task2_vector_store.py`: Chunking and embedding generation.
+  - `rag_pipeline.py`: Logic for retrieval and LLM generation.
 - `vector_store/`: The persisted ChromaDB index (ignored by Git).
+- `app.py`: The Gradio User Interface entry point.
 
-## Setup and Installation
+## 🛠️ Setup and Installation
 
-1. Clone the repository.
-2. Install dependencies:
+1. **Clone the repository.**
+2. **Install dependencies:**
    ```bash
    pip install -r requirements.txt
    ```
-3. Download the CFPB dataset and place `complaints.csv` in `data/raw/`.
+3. **Download Data:**
+   - Download the CFPB dataset.
+   - Place `complaints.csv` in `data/raw/`.
 
-## Tasks Completed (Interim Submission)
+## 🚀 Implementation Status
 
-### Task 1: EDA & Data Preprocessing
+| Task | Status | Details |
+|------|--------|---------|
+| **Task 1: EDA & Data Preprocessing** | ✅ Completed | Loaded stratified sample, filtered for 5 key financial products, removed empty narratives, and normalized text. Generated distribution plots. |
+| **Task 2: Vector Store Creation** | ✅ Completed | Implemented `RecursiveCharacterTextSplitter` (500/50 chars). Generated embeddings using `sentence-transformers/all-MiniLM-L6-v2` and persisted them in ChromaDB. |
+| **Task 3: RAG Core Logic** | ⚠️ Implemented | Logic created to connect Vector Store to Mistral-7B-Instruct via Hugging Face API. Implemented retrieval chain and prompt engineering.<br>_Note: Local execution faced `ModuleNotFoundError` for `langchain.chains` due to env conflict._ |
+| **Task 4: User Interface** | ⚠️ Implemented | Built a Gradio web interface to retrieve source text chunks and display AI answers. |
 
-- **Objective:** Clean and filter the raw CFPB dataset.
-- **Execution:**
-  - **Script:** `src/task1_preprocessing.py`
-  - **Strategy:** Loaded a stratified sample to optimize for local memory constraints.
-  - **Processing:** Filtered for 5 key financial products, removed empty narratives, and normalized text.
-  - **Outputs:** Cleaned CSV and distribution plots saved in `notebooks/`.
+## ⚠️ Known Issues
+**Environment Conflict:** The RAG pipeline (`app.py`) may fail to launch locally due to a persistent version mismatch with `langchain.chains` in the current environment. The codebase is designed to function correctly in a clean Python environment with the specified requirements.
 
-### Task 2: Vector Store Creation
+## 🏃‍♂️ How to Run
 
-- **Objective:** Create embeddings for semantic search.
-- **Execution:**
-  - **Script:** `src/task2_vector_store.py`
-  - **Chunking:** Used `RecursiveCharacterTextSplitter` (500 chars size, 50 overlap).
-  - **Embedding:** Implemented `sentence-transformers/all-MiniLM-L6-v2`.
-  - **Storage:** Successfully created and persisted a ChromaDB vector index.
+```bash
+# 1. Preprocess data
+python src/task1_preprocessing.py
 
-## Next Steps
+# 2. Create Embeddings
+python src/task2_vector_store.py
 
-- [ ] Implement the Retriever logic to query the vector store.
-- [ ] Integrate the LLM (generation phase).
-- [ ] Build the Gradio User Interface.
+# 3. Launch App
+python app.py
+```
