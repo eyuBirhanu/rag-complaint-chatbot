@@ -2,7 +2,7 @@
 
 Ask what customers complain about, and get an answer written only from real complaints, with each one shown beside it.
 
-![The chat, with the complaints used on the right](docs/screenshot.jpg)
+![A written answer, with the complaints it cites on the right](docs/screenshot.jpg)
 
 Started in the 10 Academy AI & Data Engineering fellowship and rebuilt in December 2026.
 
@@ -47,7 +47,7 @@ Without a key, the app only shows the closest complaints. For written answers, c
 
 Adding the product and issue to each passage raised the second number from 80% to 89%.
 
-**Limits:** I wrote these questions while building it, and "right product" is only a simple check of relevance. The written answers are not scored yet. A question about a nearby topic, such as mortgages, can still return loosely related complaints.
+**Limits:** I wrote these questions while building it, and "right product" is only a simple check of relevance. I read 8 written answers against their complaints: the facts matched, except one sentence that mixed two complaints together, and it declined the 3 questions the complaints could not answer. That is a spot check, not a score. A question about a nearby topic, such as mortgages, can still return loosely related complaints.
 
 ## Data
 

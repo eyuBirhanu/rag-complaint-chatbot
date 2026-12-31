@@ -63,7 +63,7 @@ def build(store, llm) -> gr.Blocks:
                     send = gr.Button("Ask", variant="primary")
                 gr.Examples(EXAMPLES, question)
             with gr.Column(scale=2):
-                gr.Markdown("### Complaints used")
+                gr.Markdown("### Closest complaints")
                 sources = gr.Markdown("Ask a question to see them here.", height=640)
         gr.Markdown(
             "Complaints are public CFPB records. They are unverified and are not a "
