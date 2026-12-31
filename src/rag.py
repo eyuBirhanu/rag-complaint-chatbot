@@ -10,14 +10,14 @@ from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.vectorstores import VectorStore
 
-DEFAULT_MODEL = "meta-llama/Llama-3.1-8B-Instruct"
+DEFAULT_MODEL = "gemini-3.5-flash-lite"
 TOP_K = 4
 MAX_DISTANCE = 0.65  # cosine distance; chosen with evaluate.py
 
 NO_ANSWER = "I couldn't find complaints about that, so I can't answer it."
 SEARCH_ONLY = (
     "No AI model is connected, so here are the closest complaints. "
-    "Add an `HF_TOKEN` to get a written answer."
+    "Add a `GEMINI_API_KEY` to get a written answer."
 )
 MODEL_ERROR = "The AI model didn't respond. These are the closest complaints it would have used."
 
@@ -47,22 +47,19 @@ class Answer:
 
 
 def get_llm() -> BaseChatModel | None:
-    """A hosted model when HF_TOKEN is set, otherwise None (search only)."""
-    token = os.getenv("HF_TOKEN")
-    if not token:
+    """Gemini when GEMINI_API_KEY is set, otherwise None (search only)."""
+    key = os.getenv("GEMINI_API_KEY")
+    if not key:
         return None
-    from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
+    from langchain_google_genai import ChatGoogleGenerativeAI
 
-    endpoint = HuggingFaceEndpoint(
-        repo_id=os.getenv("HF_MODEL", DEFAULT_MODEL),
-        task="conversational",
-        provider="auto",
-        huggingfacehub_api_token=token,
-        temperature=0.2,
-        max_new_tokens=400,
+    return ChatGoogleGenerativeAI(
+        model=os.getenv("GEMINI_MODEL", DEFAULT_MODEL),
+        google_api_key=key,
+        max_output_tokens=1024,
         timeout=60,
+        max_retries=2,
     )
-    return ChatHuggingFace(llm=endpoint)
 
 
 def retrieve(store: VectorStore, question: str, product: str | None = None) -> list[Document]:

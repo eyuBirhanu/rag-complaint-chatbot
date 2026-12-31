@@ -19,14 +19,14 @@ python app.py
 
 Open http://localhost:7860. The first start downloads a small search model (about 80 MB) and builds the index.
 
-Without a key, the app only shows the closest complaints. For written answers, copy `.env.example` to `.env` and add a Hugging Face token.
+Without a key, the app only shows the closest complaints. For written answers, copy `.env.example` to `.env` and add a [Gemini API key](https://aistudio.google.com/api-keys). It has a free tier. On the free tier, Google may use what you send to improve its products.
 
 ## How it works
 
 1. **Prepare:** remove the `XXXX` privacy masks and split each complaint into passages of up to 800 characters.
 2. **Index:** embed each passage with its product and issue using `all-MiniLM-L6-v2` (ONNX, so no PyTorch), and store it in ChromaDB.
 3. **Search:** find the closest passages, drop weak matches, and keep up to 4 different complaints.
-4. **Answer:** Llama 3.1 8B, called through LangChain, answers from those complaints only and cites them as `[1]`.
+4. **Answer:** Gemini Flash-Lite, called through LangChain, answers from those complaints only and cites them as `[1]`.
 
 ## Keeping answers honest
 

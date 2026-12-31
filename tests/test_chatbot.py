@@ -128,15 +128,15 @@ def test_model_failure_still_shows_sources(store):
     assert answer.sources
 
 
-def test_no_token_means_no_model(monkeypatch):
-    monkeypatch.delenv("HF_TOKEN", raising=False)
+def test_no_key_means_no_model(monkeypatch):
+    monkeypatch.delenv("GEMINI_API_KEY", raising=False)
     assert get_llm() is None
 
 
-def test_token_builds_the_hosted_model(monkeypatch):
-    monkeypatch.setenv("HF_TOKEN", "hf_test")
-    monkeypatch.delenv("HF_MODEL", raising=False)
-    assert get_llm().llm.repo_id == rag.DEFAULT_MODEL
+def test_key_builds_the_hosted_model(monkeypatch):
+    monkeypatch.setenv("GEMINI_API_KEY", "test")
+    monkeypatch.delenv("GEMINI_MODEL", raising=False)
+    assert get_llm().model.endswith(rag.DEFAULT_MODEL)
 
 
 def test_index_is_reused_and_repaired(data, tmp_path):
