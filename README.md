@@ -47,7 +47,7 @@ Without a key, the app only shows the closest complaints. For written answers, c
 
 Adding the product and issue to each passage raised the second number from 80% to 89%.
 
-**Limits:** I wrote these questions while building it, and "right product" is only a simple check of relevance. I read 8 written answers against their complaints: the facts matched, except one sentence that mixed two complaints together, and it declined the 3 questions the complaints could not answer. That is a spot check, not a score. A question about a nearby topic, such as mortgages, can still return loosely related complaints.
+**Limits:** These questions were written while building it, and "right product" is only a simple check of relevance. 8 written answers were compared with their complaints: the facts matched, except one sentence that mixed two complaints together, and it declined the 3 questions the complaints could not answer. That is a spot check, not a score. A question about a nearby topic, such as mortgages, can still return loosely related complaints.
 
 ## Data
 
