@@ -8,11 +8,10 @@ from langchain_core.documents import Document
 from langchain_core.language_models import BaseChatModel
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
-from langchain_core.vectorstores import VectorStore
+
+from src.search import Search
 
 DEFAULT_MODEL = "gemini-3.5-flash-lite"
-TOP_K = 4
-MAX_DISTANCE = 0.65  # cosine distance; chosen with evaluate.py
 
 NO_ANSWER = "I couldn't find complaints about that, so I can't answer it."
 SEARCH_ONLY = (
@@ -62,20 +61,10 @@ def get_llm() -> BaseChatModel | None:
     )
 
 
-def retrieve(store: VectorStore, question: str, product: str | None = None) -> list[Document]:
-    """The closest complaints, each listed once, dropping weak matches."""
-    where = {"product": product} if product else None
-    found: dict[str, Document] = {}
-    for doc, distance in store.similarity_search_with_score(question, k=TOP_K * 3, filter=where):
-        if distance <= MAX_DISTANCE:
-            found.setdefault(doc.metadata["complaint_id"], doc)
-    return list(found.values())[:TOP_K]
-
-
 def ask(
-    store: VectorStore, llm: BaseChatModel | None, question: str, product: str | None = None
+    search: Search, llm: BaseChatModel | None, question: str, product: str | None = None
 ) -> Answer:
-    sources = retrieve(store, question, product)
+    sources = search(question, product)
     if not sources:
         return Answer(NO_ANSWER)
     if llm is None:

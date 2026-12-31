@@ -13,6 +13,7 @@ env/
 data/raw/
 data/processed/
 vector_store/
+models/
 
 # IDE
 .vscode/

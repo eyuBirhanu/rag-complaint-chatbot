@@ -1,8 +1,10 @@
 chromadb~=1.5.9
+fastembed~=0.10.1
 gradio~=6.34
 langchain-chroma~=1.2.0
 langchain-core~=1.9.8
 langchain-google-genai~=4.6.1
 langchain-text-splitters~=1.2.0
 python-dotenv~=1.2.5
-tokenizers<1  # ChromaDB's embedding model doesn't work with tokenizers 1.x yet
+rank-bm25~=0.2.2
+tokenizers<1  # not tested with tokenizers 1.x yet

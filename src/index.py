@@ -1,32 +1,36 @@
-"""Load the complaints, split them into passages and store them in ChromaDB."""
+"""Load the complaints, split them into passages and index them for search."""
 
 import csv
 import hashlib
 import re
 from pathlib import Path
 
-from chromadb.utils.embedding_functions import ONNXMiniLM_L6_V2
 from langchain_chroma import Chroma
 from langchain_core.documents import Document
 from langchain_core.embeddings import Embeddings
 from langchain_text_splitters import RecursiveCharacterTextSplitter
 
+from src.search import MODELS, Reranker, Search
+
 ROOT = Path(__file__).resolve().parents[1]
 SAMPLE = ROOT / "data" / "sample" / "complaints.csv"
 STORE = ROOT / "vector_store"
+EMBED_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
 BATCH = 200
 FIELDS = ("complaint_id", "date", "product", "issue")
 MAX_TEXT = 2500
 
 
-class MiniLM(Embeddings):
-    """all-MiniLM-L6-v2 on ONNX: the same model as before, without installing PyTorch."""
+class FastEmbed(Embeddings):
+    """Runs the embedding model on ONNX, so PyTorch isn't needed."""
 
-    def __init__(self) -> None:
-        self._model = ONNXMiniLM_L6_V2()
+    def __init__(self, model: str = EMBED_MODEL) -> None:
+        from fastembed import TextEmbedding
+
+        self._model = TextEmbedding(model, cache_dir=str(MODELS))
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
-        return [vector.tolist() for vector in self._model(texts)]
+        return [vector.tolist() for vector in self._model.embed(texts, batch_size=32)]
 
     def embed_query(self, text: str) -> list[float]:
         return self.embed_documents([text])[0]
@@ -58,21 +62,25 @@ def load_passages(path: Path = SAMPLE) -> list[Document]:
     return passages
 
 
-def open_store(
-    path: Path | None = STORE, embeddings: Embeddings | None = None, data: Path = SAMPLE
-) -> Chroma:
-    """Open the index, building it the first time. `path=None` keeps it in memory."""
+def open_search(
+    path: Path = STORE,
+    embeddings: Embeddings | None = None,
+    data: Path = SAMPLE,
+    reranker: Reranker | None = None,
+) -> Search:
+    """Open the index, building it the first time."""
     passages = load_passages(data)
-    # The name depends on the passages, so changed data never reuses an old index.
-    version = hashlib.sha256("\n".join(p.page_content for p in passages).encode()).hexdigest()
+    # The name depends on the model and passages, so a change never reuses an old index.
+    content = "\n".join([EMBED_MODEL, *(p.page_content for p in passages)])
+    version = hashlib.sha256(content.encode()).hexdigest()
     store = Chroma(
         collection_name=f"complaints-{version[:12]}",
-        embedding_function=embeddings or MiniLM(),
-        persist_directory=str(path) if path else None,
+        embedding_function=embeddings or FastEmbed(),
+        persist_directory=str(path),
         collection_metadata={"hnsw:space": "cosine"},
     )
     if len(store.get(include=[])["ids"]) != len(passages):  # new, or a build that was interrupted
         store.reset_collection()
         for start in range(0, len(passages), BATCH):
             store.add_documents(passages[start : start + BATCH])
-    return store
+    return Search(store, passages, reranker)

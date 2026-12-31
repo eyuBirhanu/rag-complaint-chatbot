@@ -3,7 +3,7 @@
 import gradio as gr
 from dotenv import load_dotenv
 
-from src.index import open_store
+from src.index import open_search
 from src.rag import ask, get_llm
 
 ALL = "All products"
@@ -34,12 +34,12 @@ def show_sources(sources) -> str:
 ESCAPE = str.maketrans({c: "\\" + c for c in "\\`*_{}[]()#+!|$~"} | {"<": "&lt;", ">": "&gt;"})
 
 
-def build(store, llm) -> gr.Blocks:
+def build(search, llm) -> gr.Blocks:
     def respond(question, history, product):
         question = question.strip()
         if not question:
             return "", history, gr.skip()
-        answer = ask(store, llm, question, None if product == ALL else product)
+        answer = ask(search, llm, question, None if product == ALL else product)
         history = history + [
             {"role": "user", "content": question},
             {"role": "assistant", "content": answer.text},
@@ -77,4 +77,4 @@ def build(store, llm) -> gr.Blocks:
 
 if __name__ == "__main__":
     load_dotenv()
-    build(open_store(), get_llm()).launch(theme=THEME)
+    build(open_search(), get_llm()).launch(theme=THEME)
