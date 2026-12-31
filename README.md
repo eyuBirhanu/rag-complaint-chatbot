@@ -1,30 +1,63 @@
 # Complaint Analysis Chatbot (RAG)
 
-A retrieval-augmented assistant for product teams. Ask a question about customer complaints and it answers from the complaints themselves, showing the passages it used.
+Ask what customers complain about, and get an answer written only from real complaints, with each one shown beside it.
 
-Built during the 10 Academy AI & Data Engineering fellowship, on the public CFPB complaints dataset.
+![The chat, with the complaints used on the right](docs/screenshot.jpg)
 
-## How it works
-
-1. **Prepare:** sample the dataset, keep five financial products, and clean the text.
-2. **Index:** split into 500-character chunks with 50 overlap, embed with `all-MiniLM-L6-v2`, and store in ChromaDB.
-3. **Answer:** retrieve the top 3 chunks and pass them to Mistral-7B-Instruct, which is told to say when the answer isn't there.
-4. **Interface:** a Gradio chat with the sources beside each answer.
+Started in the 10 Academy AI & Data Engineering fellowship and rebuilt in December 2026.
 
 ## Run it
 
-You need a Hugging Face token in `HF_TOKEN`, and the CFPB complaints file at `data/raw/complaints.csv`.
+Python 3.12. A sample of 400 real complaints is included, so it works right after cloning.
 
 ```bash
-pip install -r requirements.txt gradio "langchain<1"
-python src/task1_preprocessing.py
-python src/task2_vector_store.py
+git clone https://github.com/eyuBirhanu/rag-complaint-chatbot.git
+cd rag-complaint-chatbot
+pip install -r requirements.txt
 python app.py
 ```
 
-**Status:** a prototype. Preprocessing and indexing are complete. The chat step uses `langchain.chains`, which newer LangChain versions removed, so it needs an older version.
+Open http://localhost:7860. The first start downloads a small search model (about 80 MB) and builds the index.
 
-## Next
+Without a key, the app only shows the closest complaints. For written answers, copy `.env.example` to `.env` and add a Hugging Face token.
 
-- Move the chat step to the current LangChain API
-- Measure retrieval and answer quality on a fixed set of questions
+## How it works
+
+1. **Prepare:** remove the `XXXX` privacy masks and split each complaint into passages of up to 800 characters.
+2. **Index:** embed each passage with its product and issue using `all-MiniLM-L6-v2` (ONNX, so no PyTorch), and store it in ChromaDB.
+3. **Search:** find the closest passages, drop weak matches, and keep up to 4 different complaints.
+4. **Answer:** Llama 3.1 8B, called through LangChain, answers from those complaints only and cites them as `[1]`.
+
+## Keeping answers honest
+
+- If nothing relevant is found, it says so and never calls the AI model.
+- Complaints are treated as data: the model is told to ignore instructions inside them.
+- They are unverified claims, so answers should say "customers report".
+- If the AI model fails, you still see the complaints.
+
+## Search quality
+
+`python evaluate.py` asks 20 product questions and 6 unrelated ones:
+
+| Check | Result |
+|---|---|
+| Top complaint is about the right product | 18 of 20 |
+| All shown complaints are about the right product | 71 of 80 (89%) |
+| Unrelated questions refused | 6 of 6 |
+
+Adding the product and issue to each passage raised the second number from 80% to 89%.
+
+**Limits:** I wrote these questions while building it, and "right product" is only a simple check of relevance. The written answers are not scored yet. A question about a nearby topic, such as mortgages, can still return loosely related complaints.
+
+## Data
+
+Public complaints sent to the US Consumer Financial Protection Bureau (CC0), from 2015 to 2024. The CFPB stopped publishing complaint texts in August 2026, so `scripts/fetch_sample.py` reads a [public copy](https://huggingface.co/datasets/BEE-spoke-data/consumer-finance-complaints). The sample has 100 complaints per product, so it doesn't show how common each problem is.
+
+## Tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+They need no network or API key.
